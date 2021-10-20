@@ -1,0 +1,61 @@
+# Motivation
+
+See this [blog post](https://olivierforget.net/blog/2020/should-i-write-a-protocol/).
+
+# General Description
+
+It's [netstrings](https://en.wikipedia.org/wiki/Netstring) on steroids.
+
+Starting from simplicity of netstrings, how can it be enhanced to give meaning to the payload. Twine Protocol is basically just a header that tells the receiver how long the data is (so it can be ready completely) and what to do with it (a destination, more on that below).
+
+## Payload
+
+Twine is completely neutral on payload. It's a pile of bytes as far as it's concerned. It's up to the consumer of the payload to know what to do with it. It could be JSON string, or a single byte representing a boolean.
+
+## Bidirectional
+
+While there is a concep of client and server in Twine, it is only because one has to dial, and other has to listen for the initial connection.
+
+Once the connection is established, either side can initiate sending messages equally.
+
+## Destinations: Services and Commands
+
+In the *current* implementation (likely to change soon) the destination for a message is encoded as two identifiers: `service` and `command`.
+
+To receive a message, a service registers itself as a handler for that service id and dispatches incoming messages based on the command id.
+
+I won't elaborate because I plan on changing this.
+
+## Message Lifecycle
+
+Each outgoing message is given a `message_id`.
+
+An outgoing message includes its `message_id`, the `service_id`, and the `command_id`, followed by the payload size, then the payload itself.
+
+This `message_id` is considered "open" until a reply is received. The reply can be an OK, and error, or it can include a payload as well. If a payload is sent in the reply, a final OK or error can be sent by the original sender using this `message_id`.
+
+## Messages as References
+
+An "open" `message_id` can behave like a channel by using the open `message_id` as a reference.
+
+Either side can send a new message using the open `message_id` as a reference.
+
+The side expecting such messages must listen for them by referencing the open `message_id`.
+
+Example:
+
+- SideA sends `message_id`: 100, service: "DB", command: "Select", payload: "SELECT * FROM table"
+- SideA listens for messages that reference 100
+- SideB receives 100, passes to DB, 
+- SideB DB issues query to DB, and gets rows back from DB
+- SideB sends message_id: 101, command: "row", payload: "row 1 data"
+- SideB sends message_id: 102, command: "row", payload: "row 2 data"
+- SideB sends message_id: 103, command: "row", payload: "row 3 data"
+- ...
+- SideB sends message_id: 100, command: "OK"
+- SideA gets "OK" on original message and can stop listenting and cleans up knowing there are no more rows coming (* need to clarify, because some row data could be in-flight? or we need to enforce message delivery hierarchy?)
+
+## Sending API
+
+Describe typical code used to send messages, etc... 
+
