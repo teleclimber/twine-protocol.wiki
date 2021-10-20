@@ -46,6 +46,18 @@ One advantage would be runtime checks could pass/fail immediately. Each side cou
 
 However I worry that it would be burdensome, because it likely duplicates work (have to register, then have to actually listen / send).
 
+### Properties for Handling Messages
+
+- Replies:
+  - Expect a payload reply
+  - Expect OK/Error reply
+  - Expect no reply (twine protocol automatically replies OK so sender can close)
+- Expect Stay open / close fast? timeout?
+- Use as ref:
+  - Expect ref sends from sender
+  - Expect ref send from receiver
+- Expect single use of key
+
 ## Give Visibility Into Twine
 
 Basically it should be possible to connect to twine (on one or both sides simultaneously) and see the messages, their state, etc...
