@@ -53,10 +53,12 @@ However I worry that it would be burdensome, because it likely duplicates work (
   - Expect OK/Error reply
   - Expect no reply (twine protocol automatically replies OK so sender can close)
 - Expect Stay open / close fast? timeout?
+  - (No, timeouts will cause problems. Instead just give visibility so devs can see unclosed messages pile up)
 - Use as ref:
   - Expect ref sends from sender
   - Expect ref send from receiver
 - Expect single use of key
+  - (yes, but probably at the message receiver side, and probably only for ref messages, like `await m.on("done").once()` and `for await ( const refM of m.on("new-data").gen() )`) 
 
 ## Give Visibility Into Twine
 
