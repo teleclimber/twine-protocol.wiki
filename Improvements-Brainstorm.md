@@ -64,4 +64,13 @@ However I worry that it would be burdensome, because it likely duplicates work (
 
 Basically it should be possible to connect to twine (on one or both sides simultaneously) and see the messages, their state, etc...
 
-The question is "how"? We have all kinds of different transports, not sure how to wire this up. 
+The easiest way to implement this right now:
+- each implementation can generate a list of messages and states (including closed messages? see below) and package them into a common format, probably JSON.
+- Each implementation can return this data using whatever transport makes sense:
+  - Go implementation: HTTP server
+  - Deno: HTTP?
+  - web: postmessage? or..? Can we try to make a devtools extension?
+- Have a frontend that can connect to any of these sources (how? CORS?)
+  - frontend should be able to display sent/received data in chronological order, or related like replies together, and refs could be together (tree form) etc...
+- May need a "record" mode that keeps all messages (even after closed), maybe with the ability to start/stop recording?
+- Do this all without using Twine itself.
