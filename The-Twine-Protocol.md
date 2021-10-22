@@ -26,6 +26,19 @@ To receive a message, a service registers itself as a handler for that service i
 
 I won't elaborate because I plan on changing this.
 
+## Message IDs
+
+A "message ID" identifies a series of up to three related communications between the sender and the receiver. These are:
+
+- Initial send: a currently unused ID is chosen for the initial send from A to B.
+- Reply OR ok/error: 
+  - B can send a "reply" (that may contain a payload) to A using the same message ID.
+  - B can simply acknowledge receipt of initial send with an OK signal
+  - B can send an error message if it encountered an error processing the received data.
+- If B sent a "reply", then A must send OK or error in response.
+
+The message is considered "closed" once one side sends OK or error.
+
 ## Message Lifecycle
 
 Each outgoing message is given a `message_id`.
