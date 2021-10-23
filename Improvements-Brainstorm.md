@@ -74,3 +74,43 @@ The easiest way to implement this right now:
   - frontend should be able to display sent/received data in chronological order, or related like replies together, and refs could be together (tree form) etc...
 - May need a "record" mode that keeps all messages (even after closed), maybe with the ability to start/stop recording?
 - Do this all without using Twine itself.
+
+# Improve Library Interface
+
+For sending, we currently we have:
+
+- `client.send` (and `message.refSend`)
+- `client.sendBlock` (and `message.refSendBlock`)
+- `message.sendOK`
+- `message.sendError`
+- `message.reply`
+
+First, rename `sendOK` and `sendError` to `replyOK` and `replyError`.
+
+Also I think `send` should return immediately. No `await` or anythign such thing. The comm gets sent after the call returns.
+
+Would like to add a `sendForget` (and `refSendForget`). This would allow sending data and not concerning yourself with a response. Some thoughts:
+
+- if a reply to a `sendForget` is received that is not OK or Error then it logs an error and library automatically sends a `replyError`
+- if an error is received in reply to `sendForget` then it is logged by the twine client (logging facility tbd and library-dependent).
+- `sendForget` should return immediately, like send.
+- So what is the difference between `send` where caller ignores the `sentMessage`, and `sendForget`? It might be that with `send`, not paying attention to the response triggers an error? Not much on this yet, but I'm aiming to make errors of that type fail early, so if you want to ignore, you have to be explicit about it. Hence the "forget".
+
+## On the receiving side:
+
+(Looking at twine-web) we currently have:
+
+- `client.registerService` (expects an interface with handleMessage)
+- `sent.waitReply`
+- `message.incomingMessages` (async generator for all incoming ref messages)
+- `message.ok` and `messgae.error`
+
+Lots here. Would like to move to `message.on` format for receiving all the things. For example:
+
+- `client.on('destination key', ... ) ...` for top level receives
+- `sent.waitOKError` returns error or undefined if OK. Or maybe  it's `onOKError`. It's for when you expect OK or Error only.
+- `sent.waitReply` or `onReply`. Should be checked for error before use.
+- `message.on('sub key', ... ) ...` for refs
+- `message.onSingle('sub key') :Promise<message>` when expecting a single message. That way it can be waited for with `await`.
+
+Not clear exactly what the functions that return multiple messages return? We could use an async generator again, or just use the callback mechanism.
