@@ -41,11 +41,15 @@ The message is considered "closed" once one side sends OK or error.
 
 ## Message Lifecycle
 
-Each outgoing message is given a `message_id`.
+A new message id is put in use by the sending (A) side. This means the message id is "open" on the send side.
 
-An outgoing message includes its `message_id`, the `service_id`, and the `command_id`, followed by the payload size, then the payload itself.
+Upon receipt, the receiving (B) side registers this message id as "open".
 
-This `message_id` is considered "open" until a reply is received. The reply can be an OK, and error, or it can include a payload as well. If a payload is sent in the reply, a final OK or error can be sent by the original sender using this `message_id`.
+When a reply is sent (either "reply", "ok", or "error") from B, the B side marks that message id as closed, but keeps it around so it can direct ok or error messages to the right place. *
+
+Upon receipt of reply or ok or error the A side marks this message as closed. *
+ 
+(*) Actually not sure this is correct. Message id should remain open on A side until OK/Error is sent after a reply. On the B side, it should be considered closed but still accept an OK/Error. Once that is received, flush it out for good.
 
 ## Messages as References
 
