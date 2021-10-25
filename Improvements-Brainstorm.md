@@ -60,6 +60,8 @@ However I worry that it would be burdensome, because it likely duplicates work (
 - Expect single use of key
   - (yes, but probably at the message receiver side, and probably only for ref messages, like `await m.on("done").once()` and `for await ( const refM of m.on("new-data").gen() )`) 
 
+Edit: I don't think the above properties of comms should be sent back and forth in the protocol. Both sides have to be aware of expectations anyways, and the idea is both sides of a message are developed together. So these are things for the dev to think about, not for the protocol to enforce.
+
 ## Give Visibility Into Twine
 
 Basically it should be possible to connect to twine (on one or both sides simultaneously) and see the messages, their state, etc...
@@ -113,4 +115,4 @@ Lots here. Would like to move to `message.on` format for receiving all the thing
 - `message.on('sub key', ... ) ...` for refs
 - `message.onSingle('sub key') :Promise<message>` when expecting a single message. That way it can be waited for with `await`.
 
-Not clear exactly what the functions that return multiple messages return? We could use an async generator again, or just use the callback mechanism.
+Not clear exactly what the functions that return multiple messages return? We could use an async generator again, or just use the callback mechanism. Just be consistent: `client.on` and `message.on` should have the same interface.
