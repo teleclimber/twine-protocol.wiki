@@ -116,3 +116,18 @@ Lots here. Would like to move to `message.on` format for receiving all the thing
 - `message.onSingle('sub key') :Promise<message>` when expecting a single message. That way it can be waited for with `await`.
 
 Not clear exactly what the functions that return multiple messages return? We could use an async generator again, or just use the callback mechanism. Just be consistent: `client.on` and `message.on` should have the same interface.
+
+# Trigger Errors When expected thing isn't happening
+
+To prevent "sleeper" bugs, I'd like for Twine to throw or return errors when something amiss is happening. Some scenarios:
+
+- Side A called `client.send()`, but reply is unhandled. When a reply arrives from side B, if no handlers are registered then have to put an error somewhere.
+  - Side B returned a payload, but only OK/Error are being handled. Same as above really.
+  - Unhandled OK/error when sent as third comm. Same as above.
+- X sends non-OK/Error, recipient has properly registered handler, but does not reply.
+  - is there any way to do this? Without timeouts? Any timeout may cause more problems (like imagine parsing giant doc upon receipt or whatever).
+  - Devs *should* return OK/Error promptly, but to enforce that seems like a prickly path.
+  - visibility into open messages is the answer here.
+
+
+
